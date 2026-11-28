@@ -19,8 +19,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 #[cfg(all(windows, feature = "admin-endpoint"))]
 use std::sync::Arc;
 use std::time::Duration;
+#[cfg(any(windows, all(test, target_os = "linux")))]
+use std::time::Instant;
 #[cfg(windows)]
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 #[cfg(windows)]
 use crate::blob;
@@ -31,9 +33,9 @@ use tpt_shell_audit::Policy;
 use tpt_shell_audit::{AuditLog, Entry, Outcome};
 use tpt_shell_capabilities::Grant;
 use tpt_shell_core::backend::Asset;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 use tpt_shell_core::backend::WindowSpec;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 use tpt_shell_core::geometry::LogicalSize;
 use tpt_shell_core::Error;
 use tpt_shell_core::Result;
@@ -95,7 +97,7 @@ impl App {
     /// Opens the declared windows on GTK 3 and returns the backend that owns them, with the id of
     /// each window. Each window serves the app's assets and loads its page from the app origin.
     fn open_linux_windows(
-        &self,
+        self,
     ) -> Result<(
         tpt_shell_platform_linux::adapter::LinuxBackend,
         Vec<tpt_shell_platform_linux::gtk3::WindowId>,
@@ -106,7 +108,7 @@ impl App {
     /// As [`App::open_linux_windows`], and when `requests` is given, every path a window asks for
     /// is appended to it. A test uses this to see that a page was requested and served.
     fn open_linux_windows_observed(
-        &self,
+        self,
         requests: Option<Rc<RefCell<Vec<String>>>>,
     ) -> Result<(
         tpt_shell_platform_linux::adapter::LinuxBackend,
@@ -119,11 +121,45 @@ impl App {
         let mut backend = tpt_shell_platform_linux::adapter::LinuxBackend::with_adapter(
             tpt_shell_platform_linux::probe::Adapter::Gtk3,
         )?;
+        // The grants and the commands go to one engine and one router, shared by every window. The
+        // grants name the app by `APP_IDENTITY_ORIGIN` on every platform, so a grant made for one
+        // platform works on the others.
+        let mut engine = tpt_shell_capabilities::Engine::new();
+        for grant in self.grants {
+            engine.add_grant(grant).map_err(|e| Error::Backend(e.0))?;
+        }
+        let engine = Rc::new(RefCell::new(engine));
+        let mut router = tpt_shell_ipc::Router::new();
+        for register in self.commands {
+            register(&mut router);
+        }
+        let router = Rc::new(router);
         let mut ids = Vec::new();
         for window in &self.windows {
             let id = backend.create(&window.spec())?;
             let assets = self.assets.clone();
             let requests = requests.clone();
+            // Page messages go through the router with this window's grants. A command that needs
+            // consent is refused here, since no consent prompt is built on Linux yet.
+            let caller = tpt_shell_ipc::Caller {
+                window: window.name.clone(),
+                origin: APP_IDENTITY_ORIGIN.into(),
+            };
+            let router = router.clone();
+            let engine = engine.clone();
+            backend.set_message_handler(
+                id,
+                Box::new(move |text| {
+                    let reply = router.handle_authorized(
+                        &caller,
+                        &mut engine.borrow_mut(),
+                        &mut DeclineConsent,
+                        text.as_bytes(),
+                        &tpt_shell_ipc::Limits::default(),
+                    );
+                    Some(reply)
+                }),
+            )?;
             backend.set_asset_source(
                 id,
                 Box::new(move |path| {
@@ -153,6 +189,24 @@ impl App {
                 return Ok(());
             }
         }
+    }
+}
+
+/// The origin grants name for the app's own pages, on every platform. Windows pages load from this
+/// origin; Linux pages load from `app://tpt-app`, but a grant names the app by this origin there
+/// too, so a grant written once works everywhere.
+#[cfg(target_os = "linux")]
+const APP_IDENTITY_ORIGIN: &str = "https://tpt-app.localhost";
+
+/// The consent prompt on Linux. It answers no, so a command that needs the user's consent is
+/// refused until a native prompt exists there.
+#[cfg(target_os = "linux")]
+struct DeclineConsent;
+
+#[cfg(target_os = "linux")]
+impl tpt_shell_capabilities::ConsentPrompt for DeclineConsent {
+    fn ask(&mut self, _window: &str, _capability: &str) -> bool {
+        false
     }
 }
 
