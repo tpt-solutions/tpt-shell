@@ -3047,7 +3047,7 @@ virtual = \"yes\"
         assert_eq!(app.assets["index.html"].body, b"<p>two</p>");
     }
 
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "linux")))]
     #[test]
     fn running_an_app_is_unsupported_off_windows() {
         let err = App::new().run().unwrap_err();
