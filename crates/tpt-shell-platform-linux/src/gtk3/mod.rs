@@ -37,6 +37,9 @@ use tpt_shell_core::backend::{
     WindowBackend, WindowSpec,
 };
 use tpt_shell_core::platform::{ClipboardBackend, ColorScheme, ThemeBackend};
+
+/// The page runtime shared with the Windows backend: `window.tpt.invoke` and the events.
+const RUNTIME_JS: &str = include_str!("../../../../js/runtime/tpt-shell.js");
 use tpt_shell_core::theme::{injection_script, Signals, Theme};
 use tpt_shell_core::{Error, LogicalRect, LogicalSize, Result, ScaleFactor};
 
@@ -312,10 +315,18 @@ impl Gtk3Backend {
         let scheme = ThemeBackend::color_scheme(self).unwrap_or(ColorScheme::Light);
         let theme = cstring(&injection_script(&self.theme, scheme, Signals::default())?)?;
         let drag_listener = cstring(tpt_shell_core::drag::LISTENER_JS)?;
+        // The page runtime (`window.tpt.invoke`, the shared script the Windows backend also injects).
+        // It needs the polyfill above, which provides `window.chrome.webview`.
+        let runtime = cstring(RUNTIME_JS)?;
         // SAFETY: a user script is created, handed to the manager (which keeps a reference),
         // then released by us.
         unsafe {
-            for source in [polyfill.as_ptr(), theme.as_ptr(), drag_listener.as_ptr()] {
+            for source in [
+                polyfill.as_ptr(),
+                runtime.as_ptr(),
+                theme.as_ptr(),
+                drag_listener.as_ptr(),
+            ] {
                 let script = (f.webkit_user_script_new)(
                     source,
                     sys::WEBKIT_INJECT_TOP_FRAME,
