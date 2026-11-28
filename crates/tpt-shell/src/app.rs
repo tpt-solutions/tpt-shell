@@ -270,6 +270,53 @@ mod linux_runner_tests {
     }
 }
 
+#[cfg(all(test, target_os = "linux"))]
+mod linux_command_tests {
+    use super::*;
+
+    #[test]
+    fn a_page_calls_a_command_and_the_reply_reaches_the_page() {
+        let app = App::new()
+            .name("demo")
+            .asset(
+                "index.html",
+                "text/html",
+                "<!doctype html><title>waiting</title><script src=\"app.js\"></script>",
+            )
+            .asset(
+                "app.js",
+                "text/javascript",
+                "window.tpt.invoke('greet', { name: 'Ada' }).then(function (reply) { document.title = JSON.stringify(reply); });",
+            )
+            .register(|router| {
+                router.register("greet", |args| {
+                    Ok(serde_json::json!({ "hello": args["name"] }))
+                });
+            })
+            .window(Window::new("main"));
+        let (mut backend, ids) = match app.open_linux_windows() {
+            Ok(opened) => opened,
+            Err(why) => {
+                eprintln!("skipped: GTK 3 is not available here: {why}");
+                return;
+            }
+        };
+        let deadline = Instant::now() + Duration::from_secs(20);
+        let mut title = String::new();
+        while Instant::now() < deadline {
+            backend.run_until(|| false, Duration::from_millis(20));
+            title = backend.document_title(ids[0]).unwrap_or_default();
+            if title.contains("Ada") {
+                break;
+            }
+        }
+        assert!(
+            title.contains("Ada"),
+            "the reply never reached the page; title was {title:?}"
+        );
+    }
+}
+
 pub use tpt_shell_capabilities::Scope;
 pub use tpt_shell_ipc::CommandError;
 
