@@ -232,6 +232,7 @@ bound_functions! {
     webkit . webkit_website_data_manager_get_type = "webkit_website_data_manager_get_type": fn() -> usize;
     webkit . webkit_web_view_load_html = "webkit_web_view_load_html": fn(Obj, *const c_char, *const c_char) -> ();
     webkit . webkit_web_view_load_uri = "webkit_web_view_load_uri": fn(Obj, *const c_char) -> ();
+    webkit . webkit_web_view_get_title = "webkit_web_view_get_title": fn(Obj) -> *const c_char;
     webkit . webkit_web_view_reload = "webkit_web_view_reload": fn(Obj) -> ();
     webkit . webkit_web_view_get_user_content_manager = "webkit_web_view_get_user_content_manager": fn(Obj) -> Obj;
     webkit . webkit_web_view_get_context = "webkit_web_view_get_context": fn(Obj) -> Obj;

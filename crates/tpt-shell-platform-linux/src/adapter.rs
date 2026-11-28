@@ -100,6 +100,18 @@ impl LinuxBackend {
         }
     }
 
+    /// The title of a window's page. GTK 3 only; GTK 4 returns `Unsupported`.
+    ///
+    /// Support: Partial. GTK 3 only; Unsupported on GTK 4.
+    pub fn document_title(&self, id: WindowId) -> Result<String> {
+        match self {
+            LinuxBackend::Gtk3(b) => b.document_title(id),
+            LinuxBackend::Gtk4(_) => Err(Error::Unsupported {
+                feature: "page titles on GTK 4",
+            }),
+        }
+    }
+
     /// Runs the main loop's pending work until `done` is true or `timeout` passes. Returns
     /// whether `done` became true.
     ///

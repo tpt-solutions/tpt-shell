@@ -359,6 +359,21 @@ impl Gtk3Backend {
         }
     }
 
+    /// The title of the window's page, as the page set it. Empty when the page has none yet.
+    ///
+    /// Support: Partial. Needs GTK 3 and WebKit2GTK 4.1 at run time. Not run on macOS/Linux here;
+    /// compile-checked.
+    pub fn document_title(&self, id: WindowId) -> Result<String> {
+        let w = self.state(id)?;
+        // SAFETY: the view is live. WebKit owns the returned string, and it is copied before use.
+        let raw = unsafe { (self.gtk.fns.webkit_web_view_get_title)(w.view) };
+        if raw.is_null() {
+            return Ok(String::new());
+        }
+        // SAFETY: a non-null title is a valid NUL-terminated string for the call.
+        Ok(unsafe { from_c(raw) })
+    }
+
     /// The number of windows that are open, meaning not yet destroyed.
     ///
     /// Support: Partial. Needs GTK 3 at run time. Not run on macOS/Linux here; compile-checked.
