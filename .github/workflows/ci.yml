@@ -153,10 +153,11 @@ jobs:
         run: bash tools/headless-linux.sh xvfb cargo test --manifest-path conformance/Cargo.toml --test conformance -- --nocapture
       - name: Conformance
         if: runner.os != 'Linux'
-        # The gate per OS. Windows has closed its gate: a pending or skipped check fails the job.
-        # macOS and Linux open theirs when their backends pass every check (todo M4 and M5).
+        # The gate per OS. Windows and macOS have closed theirs: a pending or skipped check fails the
+        # job (macOS passed all ten checks on run 46259153947). Linux opens its gate when its
+        # backends pass every check (todo M5; the Wayland leg is still unverified).
         env:
-          TPT_CONFORMANCE_REQUIRE_PASS: ${{ runner.os == 'Windows' && '1' || '' }}
+          TPT_CONFORMANCE_REQUIRE_PASS: ${{ (runner.os == 'Windows' || runner.os == 'macOS') && '1' || '' }}
         run: cargo test --manifest-path conformance/Cargo.toml --test conformance -- --nocapture
       - name: Upload the result file
         if: always()
@@ -178,7 +179,9 @@ jobs:
         with:
           workspaces: conformance
       - name: Install Weston
-        run: sudo apt-get update && sudo apt-get install -y weston
+        # The conformance crate loads GTK 4 and WebKitGTK 6 at run time, so the runner needs them.
+        # Without them every check is skipped (run 46259153947 skipped all ten).
+        run: sudo apt-get update && sudo apt-get install -y weston libgtk-4-1 libwebkitgtk-6.0-4
       - name: Conformance (headless Wayland, partial)
         env:
           TPT_CONFORMANCE_LABEL: linux-wayland

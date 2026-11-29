@@ -320,7 +320,7 @@ How to use: tick `[x]` when done. `Decide:` items are open decisions from spec Â
 - [ ] macOS notarisation notes in docs
 - [ ] x86_64 and aarch64 builds verified
 - [x] Decide: real macOS hardware needs (O6), per the O6 decision above
-- [ ] Done: macOS passes the conformance suite with parity to Windows
+- [x] Done: macOS passes the conformance suite with parity to Windows (2026-11-29, CI run 46259153947: all ten checks pass on macOS (WKWebView) and on Windows (WebView2); the macOS gate is now closed in `ci.yml`, so a skipped or failed check fails the job. The suite's ten checks are the parity measure; the M4 items above that the suite does not exercise are still open)
 
 ---
 
@@ -353,7 +353,7 @@ How to use: tick `[x]` when done. `Decide:` items are open decisions from spec Â
 - [x] Conformance green on Ubuntu CI (Xvfb, Wayland headless where possible) (CI run 46172792544, 2026-11-28: `conformance (ubuntu-latest)` and `conformance-wayland` succeeded. The per-check log (`conformance (ubuntu-latest)`, Xvfb) shows all ten checks PASS, none pending: ipc-round-trip, large-blobs, streams-backpressure, custom-protocol, csp, navigation-policy, theme-injection, snapshot, drag-regions, dpi. The drag-region move is not measured under Xvfb, as before. the Linux runner is written in `conformance/tests/conformance/linux.rs`: 5 checks run for real (IPC, custom protocol, CSP, navigation, snapshot), the blob check runs only its message half, and 4 are pending with reasons (streams, theme, dpi, drag regions). Updated 2026-11-28: streams (shared model), DPI (`WindowBackend::scale_factor`, GTK `gtk_widget_get_scale_factor`), theme injection (a per-window user script, as the polyfill) and the blob-URL half (served as an asset, not the facade's blob store, which is Windows only) are written. Drag regions are written (a press on a drag box starts a window move; the move is not measured under Xvfb, which has no window manager). It type-checks for Linux and clippy passes; it has not run in CI yet, so this stays open until the Ubuntu job runs it green)
 - [x] Both GTK3/4 adapters covered in CI matrix (R4) (the `linux-adapters` job has four legs, gtk3 and gtk4 each under Xvfb and headless Weston; all four pass on run 46059331567. The job is still `continue-on-error`; removing that line is a decision still open)
 - [ ] aarch64 Linux build verified (the crate type-checks for `aarch64-unknown-linux-gnu`; no build or run; the `test-aarch64` CI job is skipped unless the `ENABLE_ARM_RUNNERS` variable is set)
-- [ ] Compatibility report covers all three OSes (the `compat-report` job ran on run 46059331567 with all three conformance results as inputs, but the macOS and Linux rows are all pending, so it has no real results for them yet)
+- [x] Compatibility report covers all three OSes (2026-11-29, run 46259153947: `docs/src/compatibility-report.md` has real results for Windows, macOS and Linux (Xvfb). The Linux Wayland column is skipped, not passed: the Wayland job lacked the GTK runtime, and the fix is not yet verified by a run. See Known gaps in the report)
 - [x] Decide: real Linux hardware needs (O6), per the O6 decision above
 - [ ] Done: Linux passes the conformance suite with parity (both adapters)
 
@@ -688,7 +688,7 @@ The review found no `todo!()`, `TODO` or `FIXME` markers; unfinished work shows 
 ## Phase M12 â€” Hardening and v1.0.0
 
 ### Fuzzing and security
-- [ ] Fuzz envelope parser, validator, manifest parser, audit chain, replay reader (extended runs). Progress: the replay reader is now a fifth target in `fuzz/` (its smoke test runs with the others). Each of the five targets ran 40 s in release with no panic (about 230 million runs, audit chain about 38 thousand, since each run writes a file). Extended runs of hours are still to do, and so is a libFuzzer harness, which the licence policy blocks (see `fuzz/Cargo.toml`)
+- [ ] Fuzz envelope parser, validator, manifest parser, audit chain, replay reader (extended runs). Progress: the replay reader is now a fifth target in `fuzz/` (its smoke test runs with the others). Each of the five targets ran 40 s in release with no panic (about 230 million runs, audit chain about 38 thousand, since each run writes a file). The nightly `fuzz-nightly` job runs each target for 3600 s: CI run 46259153947 (ci run 107, on master at 5016d37, 2026-11-29) passed. Still to do: runs of many hours or days, and a libFuzzer harness, which the licence policy blocks (see `fuzz/Cargo.toml`)
 - [x] Security test pass: capability bypass, oversized/malformed messages, path-scope escapes (crates/tpt-shell-ipc/tests/security.rs and crates/tpt-shell-capabilities/tests/security.rs; the Unix symlink escape has not run here)
 - [ ] External or internal security review
 - [ ] Control-channel review (R7)

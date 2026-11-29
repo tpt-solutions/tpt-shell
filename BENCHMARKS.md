@@ -8,6 +8,10 @@ measurement below says so. Budgets are from spec §13.
 | Item | Result | Budget |
 |---|---|---|
 | `examples/hello.exe`, release, MSVC, 2026-11-27 (`tools/run-benchmarks.sh`) | 1,715,200 bytes (1.64 MiB) | 4 MB stripped |
+| `examples/hello.exe`, release, MSVC, 2026-11-29 (`tools/run-benchmarks.sh`, after the dependency and CI changes since 2026-11-27) | 1,918,976 bytes (1.83 MiB) | 4 MB stripped |
+| CI, `examples/hello`, release, 2026-11-29 (run 46259153947, `benchmarks` job): Windows `hello.exe` | 1,920,000 bytes (1.83 MiB) | 4 MB stripped |
+| CI, same run: Linux `hello` | 1,135,544 bytes (1.08 MiB) | 4 MB stripped |
+| CI, same run: macOS `hello` | 560,880 bytes (548 KiB) | 4 MB stripped |
 | Earlier, 2026-10-22 (one build) | 706,048 bytes (690 KiB) | 4 MB stripped |
 
 On 2026-11-27 the same example measured 1,715,200 bytes, still well inside the budget. The growth since October is the agent surface (MCP over stdio and HTTP, contract tools, page actions), the job runtime and its event delivery, the replay player, and the devtools overlay, all linked into the facade. The earlier figure, 398,336 bytes on 2026-10-21, predates the audit log and the blob store, which the facade now links. The growth is the audit crate's SHA-256 and Ed25519 code and the blob code. The hello example also gained single-instance support, which is small.
@@ -29,6 +33,7 @@ Method:
 | Measure | Result | Budget |
 |---|---|---|
 | Router only (parse, dispatch, encode), 20,000 calls: p50 / p95 / p99 | 1.4 / 1.5 / 2.3 µs | the whole round trip, p95 ≤ 5 ms |
+| Same, re-measured 2026-11-29 on Windows (release, `router_latency`): p50 / p95 / p99 (max 162 µs) | 1.7 / 1.8 / 2.2 µs | the whole round trip, p95 ≤ 5 ms |
 
 This is the router's share of an IPC call, and nothing else. It does not include the page channel (WebView2 `postMessage` in both directions), which is most of the round trip. The page channel is measured below.
 
