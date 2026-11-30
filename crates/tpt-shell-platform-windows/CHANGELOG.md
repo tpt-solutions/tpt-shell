@@ -30,6 +30,8 @@ All notable changes to `tpt-shell-platform-windows` are recorded here. The forma
 - Per-monitor placement (`place_on_monitor`, `monitors`), and one profile folder per profile (`create_in_profile`).
 - Menu bar on each top-level window. WebView2 release channel selection (Stable, Beta, Dev, Canary) through `WEBVIEW2_RELEASE_CHANNELS` (Partial).
 - `capture_window_png`, `add_start_script` and `request_quit`. A window's shown state is readable with `window_is_shown`.
+- `WindowBackend::scale_factor`.
+- Frameless, always-on-top, parent/child, modal and transparent windows, built and tested in the backend. The facade's `Window` does not expose them yet.
 
 ### Fixed
 - UI Automation reads of a new window retry instead of failing with `E_FAIL`.

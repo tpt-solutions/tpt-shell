@@ -7,6 +7,7 @@ All notable changes to `tpt-shell-replay` are recorded here. The format follows 
 ### Added
 - `.tptreplay` format as JSON Lines, with a versioned header.
 - Format version 2, with assets (SHA-256 checked on read) and clock and random-number event kinds. Version 1 recordings still read.
+- Format version 3, with an `agent_call` event kind. An agent's call is recorded after the session handles it. Typed text and followed URLs are not copied. Versions 1 and 2 still read.
 - `Mode::Strict` and `Mode::Lenient` readers.
 - `Recorder`, with plain-text and zstd output (`finish_compressed` and `read_compressed`).
 - `divergence`, which compares a recording with a new run's events, ignoring timing.

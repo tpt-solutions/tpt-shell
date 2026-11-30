@@ -10,13 +10,13 @@ Part of [tpt-shell](https://github.com/tpt-solutions/tpt-shell). The format is a
 
 A recording is JSON Lines.
 
-- **Line 1 is the header:** `{"format":"tptreplay","version":2,...}`.
-- **An `asset` line** carries a file the run used (version 2 only). Its SHA-256 is checked on read.
+- **Line 1 is the header:** `{"format":"tptreplay","version":3,...}`.
+- **An `asset` line** carries a file the run used (version 2 and later). Its SHA-256 is checked on read.
 - **Every other line is one event:** `{"seq":n,"t_ns":t,"kind":"...","data":{...}}`.
 
 `seq` counts from 0 and `t_ns` never goes back.
 
-Version 2 adds assets and the clock and random-number kinds. Version 1 recordings still read, and have no assets. Recordings can be compressed as a zstd frame with `Recorder::finish_compressed`, and read back with `read_compressed`. Plain text is read with `read`. `read`.
+Version 2 adds assets and the clock and random-number kinds. Version 3 adds the `agent_call` kind, which records an agent's call after the session handles it. Typed text and followed URLs are not copied. Versions 1 and 2 still read. Version 1 recordings have no assets. Recordings can be compressed as a zstd frame with `Recorder::finish_compressed`, and read back with `read_compressed`. Plain text is read with `read`.
 
 A recording is limited to 256 MiB, and an asset to 16 MiB.
 
