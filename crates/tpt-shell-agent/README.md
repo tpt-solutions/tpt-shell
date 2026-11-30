@@ -35,6 +35,8 @@ The actions are `click`, `focus`, `type`, `select`, `key`, `scroll` and `read`.
 
 Password values and any block marked `data-tpt-redact` are never reported.
 
+The page tools an agent is offered come from the profile's `actions` list: `click`, `type_text`, `read` and `wait_for`. A click on a link, or on a button that submits a form, is checked against the route allow-list before it runs. The page reports where the click would go, and a destination outside the routes refuses the click.
+
 ## Modules
 
 | Module | Contents |

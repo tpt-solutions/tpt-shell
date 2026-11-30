@@ -14,6 +14,7 @@ an app get the runtime from the shell, not from this package, so nothing here is
 | `runtime/tpt-shell-mock.js` | `window.tpt` for `tpt-shell dev` in a browser tab. Does nothing inside a shell window. |
 | `components/tpt-progress.js` | Optional `<tpt-progress>` element for a job. Not counted in the runtime budget. |
 | `types/tpt-shell.d.ts` | Global TypeScript declarations for `window.tpt` and the Tauri shim. |
+| `agent/agent.js` | The page-side helper for the agent. It reports where a click would go, so the shell can check the route before the click runs. |
 
 ## Size budget
 

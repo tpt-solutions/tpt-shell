@@ -17,3 +17,6 @@ All notable changes to `tpt-shell-agent` are recorded here. The format follows [
 - The HTTP listener runs on a background thread and hands each request to the UI thread through a bridge (`spawn_bridge`). It serves at most 8 connections at once.
 - Requests must name the loopback address in `Host`, which blocks DNS rebinding. The token is compared in constant time.
 - Error codes `TS0112` (route) and `TS0114` (invoke).
+- `wait_for` page tool. It keeps polling when a snapshot fails while the page loads, and reports the last failure at its timeout.
+- The profile's `actions` list decides which page tools (`click`, `type_text`, `read`, `wait_for`) are offered.
+- A click on a link, or on a button that submits a form, is checked against the route allow-list before it runs. The page reports the destination (`js/agent/agent.js`).
