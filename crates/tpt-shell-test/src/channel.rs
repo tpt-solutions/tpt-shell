@@ -31,7 +31,6 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Map, Value};
-use tpt_shell_core::{Rng, SystemRng};
 
 /// The only protocol version this build speaks.
 ///
@@ -87,12 +86,19 @@ impl std::error::Error for ChannelError {}
 pub struct Token(String);
 
 impl Token {
-    /// A fresh token from the process's random source.
+    /// A fresh token from the operating system's random source (`getrandom`). The token is
+    /// the run's only secret, so it must not come from a seeded or non-cryptographic
+    /// generator: a 64-bit seed would leave 64 bits of entropy, whatever the length.
+    ///
+    /// Panics if the operating system has no random source, which the test driver cannot
+    /// work around.
     ///
     /// Support: Full.
     pub fn generate() -> Self {
-        let mut rng = SystemRng::new();
-        Token(format!("{:016x}{:016x}", rng.next_u64(), rng.next_u64()))
+        let mut bytes = [0u8; 16];
+        getrandom::getrandom(&mut bytes).expect("the operating system has no random source");
+        let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+        Token(hex)
     }
 
     /// Reads a token from text. It must be exactly 32 lowercase hex characters.
