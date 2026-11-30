@@ -24,7 +24,7 @@ Network devices use raw TCP and UDP sockets. They are behind the `net-devices` f
 | `native` | Platform-specific transports. |
 | `platform` | Windows transports: serial (`win_serial`), HID (`win_hid`) and WinUSB (`win_usb`). |
 | `hotplug`, `scanner`, `display` | Device arrival, scanners and display devices. |
-| `virtual_devices` | Serial loopback, a printer with a receipt preview, a scanner and an HID device, for tests. |
+| `virtual_devices` | Serial loopback, a printer with a receipt preview, a scanner, an HID device and a loopback USB bulk pipe (`usb@usb:VID:PID`, no control transfers), for tests. |
 | `escpos` | ESC/POS receipt printer commands. |
 | `zpl` | ZPL label printer commands. |
 | `spool` | Raw spooler printing. |

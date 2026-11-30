@@ -5,6 +5,7 @@ All notable changes to `tpt-shell` are recorded here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- Linux (GTK 3): the app opens the windows it declares, loads each page from the app origin, routes page messages to commands and reads page titles. Partial: run in the CI adapter jobs, not on a desktop.
 - `App::from_manifest(path)` builds the app's name, windows (`[[windows]]`, with their `allow_navigation`) and virtual devices (`[devices]`) from the manifest. Pages, commands, grants and the agent profile stay in code.
 - `Window::allow_navigation(prefixes)` sets the `https://` prefixes a window may navigate to, besides its own pages (Windows).
 - Feature `net-devices` (off by default) turns on raw TCP to network devices through the app.

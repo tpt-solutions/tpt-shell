@@ -14,6 +14,7 @@ Part of [tpt-shell](https://github.com/tpt-solutions/tpt-shell). The facade re-e
 | `commands![...]` | Groups several commands for registration. |
 | `register_commands!` | Registers a group of commands with an app. |
 | `embed_dir!("dir")` | Embeds every file under `dir`, relative to the calling crate's `Cargo.toml`. It expands to `&[(path, content_type, bytes)]`, with `/` separators and sorted paths, so the output is deterministic. |
+| `embed_dir_compressed!("dir")` | As `embed_dir!`, with each file zstd-compressed at compile time (level 19). Pass the result to `App::assets_compressed`. |
 | `include_manifest!` | Embeds and checks the app's `tpt-shell.toml` at compile time. |
 | `#[derive(Contract)]` | Derives the contract for a type used in command arguments or results. |
 

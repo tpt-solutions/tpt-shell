@@ -16,6 +16,11 @@ All notable changes to tpt-shell are recorded here. The format follows [Keep a C
 - Conformance: streams with credit-based back-pressure (checked over the platform message channel), snapshot, drag regions (the drag boxes and their rectangles; the window move is not measured) and DPI, on Windows. On Linux: streams, DPI, theme injection, the blob-URL read and drag regions (a press on a drag box starts a window move on GTK 3 and GTK 4).
 - macOS: `MacBackend` has an event loop: `run_until`, `run_until_quit` and a cross-thread `MacProxy`. Scale factor, theme injection and drag regions are written. The conformance suite runs on the main thread on every OS, and all ten checks are wired for macOS and Linux through the shared checks.
 - Drag-region helpers moved to `tpt_shell_core::drag`, shared by the GTK and macOS backends.
+- Linux (GTK 3): the app opens the windows it declares and loads each page from the app origin. Page messages reach the command router, and page titles are read. Partial: run in the CI adapter jobs, not on a desktop.
+- Linux: a tray icon through the StatusNotifier service (feature `dbus`), without a menu.
+- Windows backend: frameless, always-on-top, parent/child, modal and transparent windows, built and tested in the backend. The facade's `Window` does not expose them yet.
+- Replay: format version 3 records agent calls as `agent_call` events. Typed text and followed URLs are not copied.
+- Error codes `TS0306` to `TS0308` are registered: an ambiguous element, a recording that is not loaded, and a refused timeline seek.
 
 ### Changed (CI)
 - Conformance on Windows is a gate: a pending or skipped check fails the job (`TPT_CONFORMANCE_REQUIRE_PASS`).
@@ -115,8 +120,8 @@ All notable changes to tpt-shell are recorded here. The format follows [Keep a C
 - Audit: keys (checkpoint signer and key supplier traits), file anchors and syslog-style anchors, size-based rotation with chain continuity, and truncation detection when anchors are set.
 - Agent: `[agent]` profile parsing, invoke gated by profile, MCP over localhost HTTP with a token (feature `mcp-http`, off by default), and resources for the semantic tree and the audit tail.
 - Compliance: the licence gate reads `deny.toml`, `licenses.html` and THIRD_PARTY_NOTICES generators, detached Ed25519 signatures, and a test that the shell's dependency graph contains no network crate.
-- Error codes registered: TS0100 to TS0122 (audit, agent, licence gate), TS0301 to TS0305 (test driver).
-- macOS (not run on a Mac yet): WKWebView window, scheme handler for `app://`, script message bridge, frameless and transparent windows. The rest of the macOS backend is open.
+- Error codes registered: TS0100 to TS0122 (audit, agent, licence gate), TS0301 to TS0306 (test driver), TS0307 and TS0308 (recording and timeline).
+- macOS (not run on a Mac yet): WKWebView window, scheme handler for `app://`, script message bridge, frameless and transparent windows. Notifications, deep links and accessibility are open.
 - Linux (not run on Linux yet): GTK3 and WebKit2GTK 4.1 loaded at run time, notifications, Secret Service keystore, AT-SPI dump, and X11 hotkeys, the D-Bus features behind feature `dbus` (off by default). Single instance uses a lock file instead of a socket.
 
 ### Changed

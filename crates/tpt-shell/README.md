@@ -78,6 +78,7 @@ The `#[command]`, `commands!`, `register_commands!` and `embed_dir!` macros are 
 | `admin-endpoint` | off | Token-protected admin endpoint on `127.0.0.1` for kiosk apps. |
 | `health-endpoint` | off | Local HTTP health endpoint on `127.0.0.1` for kiosk apps. |
 | `devtools` | off | The developer overlay (Ctrl+Shift+D). Intended for debug builds: a release build without it has no overlay page. |
+| `net-devices` | off | Raw TCP to network devices through the app. Opens a socket. |
 
 The admin and health endpoints are off by default, so a default build opens no socket.
 
@@ -87,7 +88,7 @@ The admin and health endpoints are off by default, so a default build opens no s
 |---|---|
 | Windows 10 1809+ and Windows 11, x86_64 | Built and tested on Windows 11. Needs the WebView2 Evergreen runtime or a Fixed Version runtime. |
 | macOS 12+ (WKWebView) | Written and type-checked for macOS. Not yet run on a Mac. |
-| Linux (GTK 3 with WebKit2GTK 4.1, or GTK 4 with WebKitGTK 6.0) | Written and type-checked. Runs in CI's adapter jobs, where the conformance suite runs through the GTK backend. Wayland and X11 are not verified on real desktops. |
+| Linux (GTK 3 with WebKit2GTK 4.1, or GTK 4 with WebKitGTK 6.0) | Written and type-checked. Runs in CI's adapter jobs, where the conformance suite runs through the GTK backend. A GTK 3 app runner opens the declared windows and loads their pages (partial). Wayland and X11 are not verified on real desktops. |
 
 [docs/src/platform-notes.md](https://github.com/tpt-solutions/tpt-shell/blob/master/docs/src/platform-notes.md) has the current detail for each platform and the checklist behind it.
 

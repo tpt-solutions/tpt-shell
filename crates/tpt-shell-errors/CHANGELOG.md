@@ -10,5 +10,5 @@ All notable changes to `tpt-shell-errors` are recorded here. The format follows 
 ### Added
 - `REGISTRY` of stable `TS####` codes, each with a title, an explanation and a fix hint.
 - `lookup(code)`, which ignores case and surrounding whitespace.
-- Codes `TS0100` to `TS0122` (audit, agent and the licence gate) and `TS0301` to `TS0305` (the test driver).
+- Codes `TS0100` to `TS0122` (audit, agent and the licence gate), `TS0301` to `TS0306` (the test driver), and `TS0307` and `TS0308` (a recording not loaded, a refused timeline seek).
 - `tpt-shell explain <TS####>` uses this registry.
