@@ -318,7 +318,7 @@ How to use: tick `[x]` when done. `Decide:` items are open decisions from spec Â
 - [ ] Unit and leak tests for ObjC wrappers
 - [ ] Sanitiser run on macOS FFI module
 - [ ] macOS notarisation notes in docs
-- [ ] x86_64 and aarch64 builds verified
+- [ ] x86_64 and aarch64 builds verified (2026-12-01: aarch64 is covered by `test (macos-latest)` and `conformance (macos-latest)`, which run on arm64 runners and are green on run 113. x86_64 is covered by the new `test-x86-64-macos` job (`macos-15-intel`), which is gated by the repository variable `ENABLE_INTEL_MAC_RUNNER` and has not run yet. Tick after it passes once the variable is set)
 - [x] Decide: real macOS hardware needs (O6), per the O6 decision above
 - [x] Done: macOS passes the conformance suite with parity to Windows (2026-11-29, CI run 46259153947: all ten checks pass on macOS (WKWebView) and on Windows (WebView2); the macOS gate is now closed in `ci.yml`, so a skipped or failed check fails the job. The suite's ten checks are the parity measure; the M4 items above that the suite does not exercise are still open)
 

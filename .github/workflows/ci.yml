@@ -107,6 +107,22 @@ jobs:
         if: runner.os != 'Linux'
         run: cargo test --workspace
 
+  # x86_64 macOS (Intel). The macos-latest runners are arm64, so the Intel build is covered
+  # only here. The label is set by GitHub and changes over time: check the runner documentation
+  # before enabling it. The job runs only when the repository variable ENABLE_INTEL_MAC_RUNNER
+  # is "true", so it does not queue until that is set.
+  test-x86-64-macos:
+    if: vars.ENABLE_INTEL_MAC_RUNNER == 'true'
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Confirm the target is x86_64
+        run: test "$(uname -m)" = "x86_64"
+      - name: Test
+        run: cargo test --workspace
+
   # The conformance suite (spec §14) on each OS. Only a check that passes is green; pending and
   # skipped checks are listed in the result file and in the compatibility report.
   conformance:
