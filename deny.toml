@@ -13,6 +13,18 @@ all-features = true
 [advisories]
 version = 2
 yanked = "deny"
+# Each ignore needs a reason. Remove an entry as soon as a fixed release is usable.
+ignore = [
+    # curve25519-dalek 4.1.3 (pulled in by ed25519-dalek 2.2.0, used for audit checkpoint
+    # signing) has a scalar-multiplication bug in its AVX-512 backend only. The advisory's
+    # table says 4.0.0-4.1.3 reaches that backend only on nightly with an explicit cfg or
+    # runtime AVX-512 selection. The repo builds on stable and sets no curve25519_dalek_backend
+    # or target-cpu flag (checked in .cargo, CI, and the workspace manifests), so the vulnerable
+    # code is not compiled. ed25519-dalek 2.x requires curve25519-dalek ^4, so it cannot be
+    # bumped in place. Revisit when ed25519-dalek moves to a curve25519-dalek release that is
+    # fixed.
+    { id = "RUSTSEC-2026-0620", reason = "AVX-512 backend of curve25519-dalek 4.1.3 is not compiled: stable toolchain, no backend cfg or target-cpu set; ed25519-dalek 2.x pins ^4." },
+]
 
 [licenses]
 version = 2
