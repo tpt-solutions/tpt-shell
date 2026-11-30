@@ -56,6 +56,16 @@ case "$mode" in
     export XDG_RUNTIME_DIR="$runtime"
     export WAYLAND_DISPLAY="$socket"
     export GDK_BACKEND=wayland
+    # Diagnostics for the DPI check: the compositor's log, and the output geometry a Wayland
+    # client sees (physical size in mm, scale). wayland-info is optional, so skip it if absent.
+    echo "--- weston log ($log) ---" >&2
+    cat "$log" >&2 || true
+    if command -v wayland-info >/dev/null 2>&1; then
+      echo "--- wayland-info outputs ---" >&2
+      wayland-info 2>/dev/null | grep -A12 -i 'wl_output' >&2 || true
+    else
+      echo "wayland-info is not installed; output geometry not logged" >&2
+    fi
     "$@"
     ;;
   *)
