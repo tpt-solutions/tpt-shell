@@ -308,7 +308,9 @@ mod tests {
             assert_eq!(libc::unlockpt(master), 0, "unlockpt failed");
             let name = libc::ptsname(master);
             assert!(!name.is_null(), "ptsname failed");
-            let path = std::ffi::CStr::from_ptr(name).to_string_lossy().into_owned();
+            let path = std::ffi::CStr::from_ptr(name)
+                .to_string_lossy()
+                .into_owned();
             assert_eq!(
                 libc::fcntl(master, libc::F_SETFL, libc::O_NONBLOCK),
                 0,
