@@ -173,7 +173,7 @@ jobs:
         # job (macOS passed all ten checks on run 46259153947). Linux opens its gate when its
         # backends pass every check (todo M5; the Wayland leg is still unverified).
         env:
-          TPT_CONFORMANCE_REQUIRE_PASS: ${{ (runner.os == 'Windows' || runner.os == 'macOS') && '1' || '' }}
+          TPT_CONFORMANCE_REQUIRE_PASS: ${{ (runner.os == 'Windows' || runner.os == 'macOS' || runner.os == 'Linux') && '1' || '' }}
         run: cargo test --manifest-path conformance/Cargo.toml --test conformance -- --nocapture
       - name: Upload the result file
         if: always()
