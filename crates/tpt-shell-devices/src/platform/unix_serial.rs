@@ -294,6 +294,66 @@ mod tests {
         });
     }
 
+    /// A pseudo-terminal pair. The slave is opened as the port, and the master plays the far
+    /// end of the cable, so the termios path runs without a serial adapter. The master is
+    /// non-blocking, so a read with nothing to read returns at once.
+    fn pty_pair() -> (File, String) {
+        use std::os::unix::io::FromRawFd;
+        // SAFETY: each call takes the descriptor the previous one returned, and the name is
+        // copied out before the master is used again.
+        unsafe {
+            let master = libc::posix_openpt(libc::O_RDWR | libc::O_NOCTTY);
+            assert!(master >= 0, "posix_openpt failed");
+            assert_eq!(libc::grantpt(master), 0, "grantpt failed");
+            assert_eq!(libc::unlockpt(master), 0, "unlockpt failed");
+            let name = libc::ptsname(master);
+            assert!(!name.is_null(), "ptsname failed");
+            let path = std::ffi::CStr::from_ptr(name).to_string_lossy().into_owned();
+            assert_eq!(
+                libc::fcntl(master, libc::F_SETFL, libc::O_NONBLOCK),
+                0,
+                "fcntl failed"
+            );
+            (File::from_raw_fd(master), path)
+        }
+    }
+
+    /// Reads from the master until `want` bytes arrive or two seconds pass.
+    fn read_until(master: &mut File, want: usize) -> Vec<u8> {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        let mut got = Vec::new();
+        let mut buf = [0u8; 64];
+        while got.len() < want && std::time::Instant::now() < deadline {
+            match master.read(&mut buf) {
+                Ok(n) => got.extend_from_slice(&buf[..n]),
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(std::time::Duration::from_millis(5));
+                }
+                Err(e) => panic!("read the master: {e}"),
+            }
+        }
+        got
+    }
+
+    #[test]
+    fn a_pseudo_terminal_carries_bytes_both_ways() {
+        let (mut master, path) = pty_pair();
+        let id: DeviceId = format!("serial:{path}").parse().expect("id");
+        let mut port = open(&id, &path, &SerialOptions::default()).expect("open the pty slave");
+
+        port.write(b"ping").expect("write to the port");
+        assert_eq!(read_until(&mut master, 4), b"ping");
+
+        master.write_all(b"pong").expect("write to the master");
+        let mut seen = Vec::new();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        while seen.len() < 4 && std::time::Instant::now() < deadline {
+            seen.extend(port.read(16).expect("read the port"));
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert_eq!(seen, b"pong");
+    }
+
     #[test]
     fn a_named_port_opens_when_the_tester_gives_one() {
         let Ok(port) = std::env::var("TPT_TEST_SERIAL_PORT") else {
