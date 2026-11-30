@@ -585,11 +585,10 @@ fn dpi<H: Host>() -> Step<Found> {
         .map_err(|_| Outcome::Fail(format!("the page reported {report:?}")))?;
     let scale = b.scale_factor(id).map_err(fail)?.get();
     if (scale - ratio).abs() > 0.01 {
-        // The page's screen and viewport sizes, when it reported them, say what the engine saw.
-        let screen = log
-            .borrow()
-            .iter()
-            .find(|m| m.starts_with("report:screen:"))
+        // The page posts its screen and viewport sizes right after the ratio, so wait for that
+        // message: `wait_for` returns as soon as the ratio is in the log, which can be before the
+        // screen message has been delivered.
+        let screen = wait_for(&mut b, &log, WAIT, |m| m.starts_with("report:screen:"))
             .map(|m| m["report:screen:".len()..].to_string())
             .unwrap_or_else(|| "not reported".into());
         return Err(Outcome::Fail(format!(
