@@ -62,7 +62,16 @@ case "$mode" in
     cat "$log" >&2 || true
     if command -v wayland-info >/dev/null 2>&1; then
       echo "--- wayland-info outputs ---" >&2
-      wayland-info 2>/dev/null | grep -A12 -i 'wl_output' >&2 || true
+      outputs="$(wayland-info 2>/dev/null | grep -A12 -i 'wl_output' || true)"
+      printf '%s\n' "$outputs" >&2
+      # Headless Weston sets an output's physical size to its pixel size (1 px = 1 mm). WebKitGTK
+      # then derives a 25.4 DPI, so the page's devicePixelRatio is not the window's scale. Tell the
+      # DPI check to skip, with the reason, rather than fail on the compositor's placeholder.
+      physical="$(printf '%s\n' "$outputs" | sed -n 's/.*physical_width: \([0-9]*\) mm, physical_height: \([0-9]*\) mm.*/\1 \2/p' | head -n 1)"
+      mode="$(printf '%s\n' "$outputs" | sed -n 's/.*width: \([0-9]*\) px, height: \([0-9]*\) px.*/\1 \2/p' | head -n 1)"
+      if [ -n "$physical" ] && [ "$physical" = "$mode" ]; then
+        export TPT_CONFORMANCE_DPI_UNMEASURED="the headless Wayland output reports its physical size as its pixel size ($mode, 1 px = 1 mm), so WebKitGTK derives a DPI of 25.4 and the page's devicePixelRatio is not the window's scale; not measured on this run"
+      fi
     else
       echo "wayland-info is not installed; output geometry not logged" >&2
     fi

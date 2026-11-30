@@ -571,7 +571,18 @@ fn drag_boxes<H: Host>(b: &mut H, id: H::Id, log: &Reports) -> Step<Vec<[f64; 4]
         .map_err(|e| Outcome::Fail(format!("the drag box list was not JSON: {e}")))
 }
 
+/// Set by `tools/headless-linux.sh` when the display's physical size is its pixel size (headless
+/// Weston's placeholder, 1 px = 1 mm). WebKitGTK then derives a DPI from that size, so the page's
+/// devicePixelRatio cannot be compared with the window's scale. The value is the reason.
+const DPI_UNMEASURED_ENV: &str = "TPT_CONFORMANCE_DPI_UNMEASURED";
+
 fn dpi<H: Host>() -> Step<Found> {
+    if let Some(reason) = std::env::var(DPI_UNMEASURED_ENV)
+        .ok()
+        .filter(|reason| !reason.is_empty())
+    {
+        return Ok((Outcome::Skipped(reason.clone()), reason));
+    }
     let mut b = H::open()?;
     let (log, handler) = report_sink();
     let id = window(&mut b, START_ONLY, Some(handler))?;

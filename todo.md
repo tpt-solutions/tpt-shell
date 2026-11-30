@@ -355,6 +355,7 @@ How to use: tick `[x]` when done. `Decide:` items are open decisions from spec Â
 - [ ] aarch64 Linux build verified (the crate type-checks for `aarch64-unknown-linux-gnu`; no build or run; the `test-aarch64` CI job is skipped unless the `ENABLE_ARM_RUNNERS` variable is set)
 - [x] Compatibility report covers all three OSes (2026-11-29, run 46259153947: `docs/src/compatibility-report.md` has real results for Windows, macOS and Linux (Xvfb). The Linux Wayland column is skipped, not passed: the Wayland job lacked the GTK runtime, and the fix is not yet verified by a run. See Known gaps in the report)
 - [x] Decide: real Linux hardware needs (O6), per the O6 decision above
+- [ ] Linux DPI is not measured on headless Weston (the `dpi` check is skipped there with the reason in the log: Weston sets the output's physical size to its pixel size, so WebKitGTK derives 25.4 DPI and `devicePixelRatio` is 0.2646 instead of the window's scale 1.0. WebKit's mm-to-DPI step has no guard for odd sizes. Still open: check DPI on real Linux hardware or a monitor with a bad EDID, and decide whether to guard the value in the adapter or report it upstream)
 - [ ] Done: Linux passes the conformance suite with parity (both adapters)
 
 ---
