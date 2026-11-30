@@ -22,10 +22,11 @@ Part of [tpt-shell](https://github.com/tpt-solutions/tpt-shell).
 | Menu bar tray | `tray` | Menu bar item. |
 | Single instance | `single_instance` | By bundle identifier. |
 | Keychain | `keystore` | Security framework, through `objc2-security`. Licence Zlib OR Apache-2.0 OR MIT, used under MIT. |
+| Event loop | `backend` | `run_until`, `run_until_quit` and a cross-thread `MacProxy` that runs queued tasks on the main thread. |
+| Scale factor, theme injection and drag regions | `backend` | Written. Drag regions use the shared helpers in `tpt-shell-core`. |
 
 ## What is not built
 
-- The event loop.
 - Notifications.
 - Deep links.
 - Accessibility.

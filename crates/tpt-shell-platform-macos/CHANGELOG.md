@@ -14,5 +14,7 @@ All notable changes to `tpt-shell-platform-macos` are recorded here. The format 
 - Menu bar tray and single instance by bundle identifier.
 - Keychain through the Security framework.
 - Runtime tests that run on macOS CI and skip without a GUI session.
+- `MacBackend` event loop: `run_until`, `run_until_quit` and a cross-thread `MacProxy` that runs queued tasks on the main thread.
+- Scale factor, theme injection and drag regions. The conformance checks are wired through the shared checks.
 
-Not yet run on a Mac. The event loop, notifications, deep links and accessibility are not built.
+Not yet run on a Mac. Notifications, deep links and accessibility are not built.
