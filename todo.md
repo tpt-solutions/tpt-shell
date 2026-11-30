@@ -739,7 +739,7 @@ The review found no `todo!()`, `TODO` or `FIXME` markers; unfinished work shows 
 - [ ] All eight differentiators implemented, documented and tested on Windows, macOS and Linux with accurate per-OS support tags
 - [ ] cargo-deny passes: licences, advisories, bans, sources
 - [ ] Three-command quickstart works on all three OSes
-- [ ] Conformance suite green on all three CI OSes; compatibility report published
+- [ ] Conformance suite green on all three CI OSes; compatibility report published (2026-12-01: Windows passes all ten checks, locally with the gate on and in CI run 113. macOS passes in CI run 113, since its job has the gate on. Linux is not confirmed: its job is green but has no gate, and the per-check output is in artifacts that need authentication to read. Turning the gate on for Linux would settle it, and is a CI change to make with the owner's OK. `docs/src/compatibility-report.md` is filled from run 113 but is not on the docs site, which is not published per O5)
 - [ ] 72 h kiosk soak passed
 - [ ] Audit tamper tests pass
 - [ ] Replay determinism test passes
