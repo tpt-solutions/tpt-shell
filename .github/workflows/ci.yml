@@ -181,7 +181,9 @@ jobs:
       - name: Install Weston
         # The conformance crate loads GTK 4 and WebKitGTK 6 at run time, so the runner needs them.
         # Without them every check is skipped (run 46259153947 skipped all ten).
-        run: sudo apt-get update && sudo apt-get install -y weston libgtk-4-1 libwebkitgtk-6.0-4
+        # wayland-utils provides wayland-info, which tools/headless-linux.sh uses to log the output's
+        # physical size and scale for the DPI check.
+        run: sudo apt-get update && sudo apt-get install -y weston wayland-utils libgtk-4-1 libwebkitgtk-6.0-4
       - name: Conformance (headless Wayland, partial)
         env:
           TPT_CONFORMANCE_LABEL: linux-wayland

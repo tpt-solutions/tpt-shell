@@ -90,8 +90,9 @@ const START_ONLY: Pages = &[("index.html", "text/html", START)];
 /// A page that reports once it has loaded, for the snapshot check.
 const LOADED_HTML: &str = r#"<!doctype html><body style="background:#336"><script>window.chrome.webview.postMessage("report:loaded");</script></body>"#;
 
-/// The page for the DPI check: it posts its device pixel ratio.
-const DPR_HTML: &str = r#"<!doctype html><body><script>window.chrome.webview.postMessage("report:ratio:" + window.devicePixelRatio);</script></body>"#;
+/// The page for the DPI check: it posts its device pixel ratio, then the screen and viewport sizes
+/// it sees, so a mismatch in the log shows what the engine derived the ratio from.
+const DPR_HTML: &str = r#"<!doctype html><body><script>window.chrome.webview.postMessage("report:ratio:" + window.devicePixelRatio); window.chrome.webview.postMessage("report:screen:" + JSON.stringify({ devicePixelRatio: window.devicePixelRatio, screenWidth: screen.width, screenHeight: screen.height, availWidth: screen.availWidth, availHeight: screen.availHeight, colorDepth: screen.colorDepth, innerWidth: window.innerWidth, innerHeight: window.innerHeight, outerWidth: window.outerWidth, outerHeight: window.outerHeight }));</script></body>"#;
 /// The streams check's pages: the shared stream page with its own start page.
 const STREAM_PAGES: Pages = &[
     (
@@ -584,8 +585,15 @@ fn dpi<H: Host>() -> Step<Found> {
         .map_err(|_| Outcome::Fail(format!("the page reported {report:?}")))?;
     let scale = b.scale_factor(id).map_err(fail)?.get();
     if (scale - ratio).abs() > 0.01 {
+        // The page's screen and viewport sizes, when it reported them, say what the engine saw.
+        let screen = log
+            .borrow()
+            .iter()
+            .find(|m| m.starts_with("report:screen:"))
+            .map(|m| m["report:screen:".len()..].to_string())
+            .unwrap_or_else(|| "not reported".into());
         return Err(Outcome::Fail(format!(
-            "the window reports scale {scale:.3} but the page reports devicePixelRatio {ratio:.3}"
+            "the window reports scale {scale:.3} but the page reports devicePixelRatio {ratio:.3} (page screen: {screen})"
         )));
     }
     Ok((
