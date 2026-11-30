@@ -28,6 +28,7 @@ Part of [tpt-shell](https://github.com/tpt-solutions/tpt-shell).
 | `desktop` | Deep-link registration through a desktop entry. |
 | `hotkey` | Global hotkeys on X11 (Partial). Wayland is unsupported. |
 | `scheme_response` | Answers `app://` requests with a response that carries the page policy. It loads libsoup 3 for the response. |
+| `tray_host` | The tray icon bridge. Clicks from the item's thread reach the UI thread. The tray has no menu. Behind the `dbus` feature. |
 | `probe` | Which libraries are installed. |
 
 ## Features
@@ -45,6 +46,10 @@ Part of [tpt-shell](https://github.com/tpt-solutions/tpt-shell).
 | Global hotkeys | Partial. X11 only. |
 | D-Bus services (`dbus` feature) | Written, not verified on a desktop. |
 | Keystore through Secret Service | Written behind `dbus`. |
+| Tray icon and notifications | Written behind `dbus`. The tray has no menu. |
+| Open-file dialog | Written through `Platform::open_files`. |
+| Clipboard text, drag regions and scale factor | Written in both adapters. |
+| GTK 3 app runner | Partial. Opens the declared windows, loads their pages from the app origin and routes page messages to commands. Runs in the CI adapter jobs, not on a desktop. |
 | `app://` responses | Written. Runs in the CI adapter jobs. |
 | Conformance suite | Runs on Linux through the GTK backend, in CI. |
 
